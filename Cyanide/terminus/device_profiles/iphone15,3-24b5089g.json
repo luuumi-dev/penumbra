@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "status": "runtime-validated",
+  "machine": "iPhone15,3",
+  "build": "24B5089g",
+  "ios_version": "27.2 beta 2 (24B5089g)",
+  "kernel_sha256": "a64302b0b0fa2721204e565cb38712fa1509f445e21c3fe56d8841245c4eb643",
+  "kernelcache_bytes": 67321856,
+  "ane_interface": "com.apple.driver.AppleH11ANEInterface",
+  "ane_interface_version": "10.101.100",
+  "addresses": {
+    "static_kernel_base": "0xfffffff00700c000",
+    "image_size": "0x3f74000",
+    "trace_ring_base": "0xfffffff00af3ee60",
+    "trace_ring_counter": "0xfffffff00af56e60",
+    "scratch_base": "0xfffffff00af53e60",
+    "scratch_size": "0x3000",
+    "text_exec_base": "0xfffffff00a220000",
+    "text_exec_probe_size": "0x100000",
+    "host_vm_info64_control_base": "0xfffffff00ad74130",
+    "host_vm_info64_data_base": "0xfffffff00ae03920",
+    "host_vm_info64_size": "0x1a0",
+    "bulk_read_control_base": "0xfffffff00ad74220",
+    "bulk_read_data_base": "0xfffffff00ae03bbc",
+    "bulk_read_flavor": 3,
+    "bulk_read_count": 4,
+    "bulk_read_ack_control_base": "0xfffffff00ad74158",
+    "bulk_read_ack_data_base": "0xfffffff00ae03ac0",
+    "bulk_read_ack_flavor": 5,
+    "bulk_read_ack_count": 12
+  },
+  "evidence": {
+    "hwx_cpu_subtype": 6,
+    "read_sink_planes": [
+      235,
+      236
+    ],
+    "read_context_planes": [
+      251,
+      252
+    ],
+    "write_sink_planes": [
+      91,
+      92
+    ],
+    "zero_map_count": 1,
+    "exact_bind_vector_offset": "0x160",
+    "graphics_data_base": "0xfffffff00af3a438",
+    "graphics_data_size": "0x1ca48",
+    "host_stats_signature": "0xfffffff00a275c14",
+    "host_stats_table_base": "0xfffffff00ad74108",
+    "scratch_derivation": "tail 0x3000 bytes of the graphics trace ring (scratchBase 0xfffffff00af53e60, traceRingCounter 0xfffffff00af56e60). The kernel __DATA tail has only 0xdc0 bytes of padding on this build and the __KLDDATA tail is freed after boot.",
+    "scratch_overlaps_trace_ring": true
+  },
+  "templates": {
+    "read": {
+      "name": "read_template",
+      "size": 65536,
+      "sha256": "40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24",
+      "subtype": 7,
+      "note": "retargeted to 6; layout resolves, but ANE rejects the load on this build (code 59)"
+    },
+    "write": {
+      "name": "write_max_template",
+      "size": 81920,
+      "sha256": "e42142a4703dc6f575eda8ce3b3044a77a4b35b51b22a731455c3585d188e280"
+    },
+    "exact_write": {
+      "name": "write_exact6_template",
+      "size": 81920,
+      "sha256": "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
+      "note": "do not use on this build: loading it panics the kernel (planes 97/98/103/104/165/166)"
+    },
+    "zero": {
+      "name": "zero_template",
+      "size": 65536,
+      "sha256": "2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63",
+      "subtype": 7,
+      "note": "retargeted to 6; the only zero carrier that actually stores on this build"
+    }
+  },
+  "capabilities": "0xbff (TransientZeroWrite stays on: composed zero+max writes)",
+  "notes": [
+    "iOS 27.2 beta 2 (24B5089g) on iPhone15,3 (iPhone 14 Pro Max, A16 / H15G). hwxCPUSubtype 6.",
+    "Reads use the acknowledged host_statistics64 bulk session (flavor 3/count 4 window, flavor 5/count 12 ack). The subtype-7 read_template retargeted to 6 loads its layout but the ANE rejects the load: code 59 'bad program image' (underlying 0x13).",
+    "Zero carrier must be zero_template (the subtype-7 one). zero_s6_template (inputs=10) and zero_h12_template (inputs=8) both load but do not store - verified by bulk readback (value unchanged). With zero_template zero64 takes the same post-store-reject shape as write64_max and the store lands, so composed zero+max writes are exact again.",
+    "Exact write (write_exact6_template) must not be used on this build: after EXACT_SCRATCH READY and the 7 control writes, the HWX load panics the kernel (journal stops at CLONE_BEGIN for the exact tag). capabilities therefore keep TransientZeroWrite.",
+    "Scratch is the tail of the graphics trace ring; krw.m's trace-counter reset (and the same reset added to the bulk proof) keeps the live ring from landing on the proof qword.",
+    "Capabilities mask 0xbff matches upstream PR #12 (iPhone15,3 / 24B156), which validated the same carrier set on the 24B156 build."
+  ],
+  "runtime_validated": true,
+  "runtime_validation": {
+    "date": "2026-12-26",
+    "device": "iPhone15,3 / 24B5089g",
+    "kaslr": "LZFSE disclosure; slide 0x36950000, kernel base 0xfffffff03d95c000",
+    "init": "KRW_API INIT ready capabilities=0xbff",
+    "bulk_probe": "KBULK PROBE PASS magic=0xfeedfacf repeated=1 qword_write=1 qword_restore=1 buffer_write=1 buffer_restore=1 total_ms=2190",
+    "teardown": "KBULK END windows=38 pointer_restored=1 ack_restored=1 controls_rearmed=1 elapsed_ms=2164"
+  },
+  "templates_validated": true,
+  "remotecall": {
+    "allproc": "0xfffffff00adfc400",
+    "zombproc": "0xfffffff00adfc408",
+    "proc_list_next": "0x0",
+    "proc_pid": "0x60",
+    "proc_name": "0x56d",
+    "proc_comm": "0x55c",
+    "proc_ro": "0x18",
+    "proc_ro_ucred": "0x28",
+    "ucred_cr_label": "0x78",
+    "label_sandbox": "0x10",
+    "pid_hash_descriptor": "0xfffffff00ae3d4f8",
+    "proc_pid_hash_link": "0xa0",
+    "kernproc": "0xfffffff007c7b418",
+    "source": "kernelcache.iphone15,3-24B5089g.im4p (IM4P krnl KernelManagement_host-514.40.8, lzfse bvx2 -> 67321856 bytes raw fileset, sha256 4dd51858695392cf0fcacdb14d9237260bb47cae2b3135770f9603c23a6ca8a3)",
+    "evidence": {
+      "allproc_refs": "adrp 0xadfc000 + 0x400 (allproc) / +0x408 (zombproc) referenced by proc_iterate at 0xfffffff00a7919b4 and 0xfffffff00a791ac0; proc_add LIST_INSERT_HEAD at 0xfffffff00a78ea58 also references 0xfffffff00adfc400",
+      "fields_observed": "proc_iterate reads p_pid at proc+0x60 (ldr w8,[x25,#0x60]) and p_list.le_next at proc+0x0 (ldr x25,[x25,#0]); p_stat byte read at +0xe08 and flag word at +0x454 in the same function",
+      "not_derived": "RemoteCall thread/task offsets (thread.t_tro, thread.ctid, thread.ast, thread.mach_exc_info, task.task_exc_guard, ipc_space table, etc.) were NOT derived for 24B5089g yet; offsets.m's 26.0 table does not match the 24A446 profiles, so do not copy them blindly",
+      "allproc_list_offsets": "proc_add (0xfffffff00a78ea58-0xfffffff00a78ea90) writes new->p_list.le_next at [x21,#0x0] and new->le_prev at [x21,#0x8], and sets allproc.lh_first; proc_iterate writes [x25,#0x60] into the pidlist via str w8,[x10,x9,lsl#2] (pidlist_add_pid), so p_pid=0x60 and le_next=0x0 are confirmed twice",
+      "pid_hash_refs": "pid_hash is a 16-byte xnu struct smr_hash at 0xfffffff00ae3d4f8 (smrh_array +0, smrh_count +8): 'adrp 0xae3d000 + 0x4f8' loaded at phash_insert_locked 0xfffffff00a778408, phash_remove_locked 0xfffffff00a77fa60 and 0xfffffff00a784fb4, proc_find_noref_smr 0xfffffff00a78e430 (10 code refs in total)",
+      "pid_hash_lookup": "proc_find_noref_smr 0xfffffff00a78e430: order = raw >> 48; ptr = raw | 0x00ff000000000000; mask = ~0ull >> order; bucket = ptr + (mask & smrh_key_hash_u32(pid, 0)) * 8; walk [link] chain, key at [link-0x40] (proc+0x60), obj = link-0xa0; hash constants 0x7feb352d / 0x846ca68b at 0xfffffff00a78e44c (same as phash_insert_locked 0xfffffff00a778428)",
+      "proc_pid_hash_link_evidence": "phash_insert_locked 0xfffffff00a778404 add x8, x21, #0xa0 (link = &proc->p_hash); proc_find_noref_smr 0xfffffff00a78e488 sub x8, x8, #0xa0 (obj = link - 0xa0)",
+      "kernproc_evidence": "proc_find_noref_smr 0xfffffff00a78e4b4: cbz pid -> adrp 0x7c7b000 + ldr [x8,#0x418] (kernproc pointer); same global compared against p in proc_iterate 0xfffffff00a791a74 (p_pid reported as 0 for kernproc)",
+      "proc_name_evidence": "bsd_init process_name(\"kernel_task\", kernproc) at 0xfffffff00a73d998-0xfffffff00a73d9bc: strlcpy([kernproc+0x55c], \"kernel_task\", 0x11) and strlcpy([kernproc+0x56d], \"kernel_task\", 0x21); sizeof(command_t)=17 (p_comm) and sizeof(proc_name_t)=33 (p_name) match process_name() in bsd/kern/bsd_init.c",
+      "ucred_label_note": "proc_get_cred_label chain (proc+0x18 -> proc_ro; proc_ro+0x28 -> ucred; ucred+0x78 -> cr_label; label+0x10 -> sandbox) is the 26.0 table; the 5a249f2 log shows proc+0x18 and proc_ro+0x8 (task) reads landing on valid heap objects, and the ucred read returning 0 with carrier_ms=16 (Terminus zero-read glitch), not a bad offset",
+      "proc_ro_evidence": "bsd_init sets kernproc->p_proc_ro right before process_name: 0xfffffff00a73d994 str x0,[x25,#0x18] (x25 = kernproc)",
+      "proc_ro_ucred_evidence": "26.0 table value 0x28 (xnu main proc_ro.h: pr_proc 0, pr_task 8, p_uniqueid 0x10, p_idversion 0x18, p_orig_ppid 0x1c, p_orig_ppidversion 0x20, p_csflags 0x24, p_ucred 0x28). NOT verified for 27.2: live 01:29 (24B5089g) read proc_ro+0x28 = 0 three times (ro=0xffffffdf4803f9e8) -> kutils now probes candidates 0x28,0x30,0x20,0x38,0x18,0x10,0x40,0x48,0x50,0x58,0x60,0x68 and accepts only a full ucred->cr_label(+0x78)->sandbox(+0x10)->ext_set(+0x10) kernel-pointer chain; it logs 'proc_ro ucred offset is 0x.. (profile said 0x..)' — read the offset from that log line and pin it here",
+      "ucred_cr_label_evidence": "kpf-style vote scan on the 24B5089g kernelcache: 94 votes for 0x78 (pattern ldr x16,[xN,#simm9]! followed by movk x17,#0x8b90,lsl#48 = the sandbox kext's authenticator)",
+      "label_sandbox_evidence": "l_perpolicy[1] (kpf hardcodes 0x10; offsets.m 26.0 table 0x10; sandbox_research.h puts sandbox_label.extension_set at +0x10)",
+      "sandbox_ext_layout": "sandbox+0x10 extension set; 9 class buckets (djb2 % 9); class node +0x08 ext list; extension +0x40 path ptr, +0x48 path length; type byte 0x36 in FilzaJailed27 (27.x) vs 0x34 in sandbox_research.h (26.x) — kutils accepts either",
+      "ucred_layout_evidence": "kernelcache type encoding '^{ucred=^{ucred_rw}^vQ{posix_cred=IIISS[16I]IIIi}^{label}{au_session=...}}' -> cr_label at 0x78 (0x00 ucred_rw, 0x08 void*, 0x10 Q, 0x18 posix_cred 0x60 bytes, 0x78 label) — matches the 94-vote scan",
+      "proc_task_layout_evidence": "kernelcache type encodings '^{proc=...}' and '^{task=...}': proc p_list 0x0, p_pptr 0x10, p_proc_ro 0x18, p_pid 0x60, p_stat 0x64, p_flag 0x454, p_comm 0x55c, p_name 0x56d (size 0x760); task map 0x28, threads(queue_entry) 0x50, itk_space 0x310 (size 0x6a0) — all match the 26.0 offsets table and the bsd_init/disassembly evidence",
+      "task_exc_guard_evidence": "task type encoding (^{task=...}, 1712 chars, kernelcache 0x49913) parsed: +0x600 Q dispatchqueue_offset, +0x608 ^v hv_task_target, +0x610 CCCC secluded-mem bytes, +0x614 I task_exc_guard, +0x618 Q mach_header_vm_address, +0x620 queue_head io_user_clients — exactly xnu main task.h field order; matches the observed 0x614 on 24B156 too. Live 02:01:03 read of task+0x5fc gave 0xffffffe0 (it is inside [2^{coalition}] at 0x5d0), so the 26.0 value 0x5d4 is wrong for 27.2"
+    },
+    "task_exc_guard": "0x614"
+  }
+}
