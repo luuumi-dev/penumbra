@@ -1,0 +1,33 @@
+{
+  "repoName": "Lumen",
+  "author": "ltn",
+  "tweaks": [
+    {
+      "id": "lumen.snowfall",
+      "name": "SnowFall",
+      "description": "Home Screen snow with presets (snow, blizzard, sakura, rain and more).",
+      "version": "0.1.0",
+      "symbol": "snowflake",
+      "author": "ltn",
+      "scriptURL": "https://raw.githubusercontent.com/luuumi-dev/penumbra/main/lumen/SnowFall.js"
+    },
+    {
+      "id": "lumen.islandplus",
+      "name": "IslandPlus",
+      "description": "Dynamic Island skins, glow, charge, wave, pet, weather, RGB and eyes.",
+      "version": "0.1.0",
+      "symbol": "sparkles",
+      "author": "ltn",
+      "scriptURL": "https://raw.githubusercontent.com/luuumi-dev/penumbra/main/lumen/IslandPlus.js"
+    },
+    {
+      "id": "lumen.crtlock",
+      "name": "CRTLock",
+      "description": "CRT screen-off animation on lock (preview on apply).",
+      "version": "0.1.0",
+      "symbol": "tv",
+      "author": "ltn",
+      "scriptURL": "https://raw.githubusercontent.com/luuumi-dev/penumbra/main/lumen/CRTLock.js"
+    }
+  ]
+}
